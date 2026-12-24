@@ -19,6 +19,7 @@ vm.runInContext(fs.readFileSync('runner.js','utf8'),sandbox);
 vm.runInContext(fs.readFileSync('script.js','utf8'),sandbox);
 const run=s=>vm.runInContext(s,sandbox);
 assert.match(elements.get('app').innerHTML,/Начать сборку/);
+assert.match(elements.get('app').innerHTML,/<button class="hero-quick-start" data-action="start" aria-label="[^"]+"><\/button>/);
 assert.equal(run('tasks.length'),15);
 assert.equal(run('nodes.reduce((s,n)=>s+n.layers,0)'),15);
 run("screen='assembly';assembly();answer(0)");

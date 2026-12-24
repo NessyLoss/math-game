@@ -87,7 +87,8 @@ function speaker(id,line){
 }
 function startScreen(){
   const resume=totalMelted()>0;
-  app.innerHTML='<section class="hero"><div class="hero-scene"></div><div class="hero-shade"></div><img class="hero-bike" src="images/bike.svg" alt="Неоновый мотоцикл в зимнем гараже">'+snow()+
+  app.innerHTML='<section class="hero"><div class="hero-scene"></div><div class="hero-shade"></div><img class="hero-bike" src="images/bike.svg" alt="Неоновый мотоцикл в зимнем гараже">'+
+    '<button class="hero-quick-start" data-action="start" aria-label="Начать или продолжить игру"></button>'+snow()+
     '<div class="holiday-garland" aria-hidden="true"></div><img class="hanging-ornaments" src="images/ornaments.svg" alt="" aria-hidden="true">'+
     '<img class="festive-tree" src="images/festive-tree.svg" alt="" aria-hidden="true">'+
     '<div class="hero-copy"><div class="eyebrow">Новогоднее приключение</div><h1>Мотогараж:<span>Снежный дрифт</span></h1>'+
