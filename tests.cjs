@@ -1,13 +1,21 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
 const elements=new Map(), listeners={};
+const canvasContext=new Proxy({},{
+  get(target,key){
+    if(key==='createLinearGradient'||key==='createRadialGradient')return ()=>({addColorStop(){}});
+    return target[key]||(()=>{});
+  },
+  set(target,key,value){target[key]=value;return true;}
+});
 function element(){
   return {innerHTML:'',style:{},classList:{add(){},toggle(){}},addEventListener(){},setAttribute(){},
-    querySelector(){return element();},append(){},prepend(){},insertAdjacentHTML(){},focus(){},remove(){}};
+    getContext(){return canvasContext;},querySelector(){return element();},append(){},prepend(){},insertAdjacentHTML(){},focus(){},remove(){}};
 }
 const document={body:element(),getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element};
 const sandbox={document,window:{addEventListener(){}},localStorage:{getItem(){return null;},setItem(){}},
   requestAnimationFrame(){return 1;},cancelAnimationFrame(){},setTimeout(){},console};
 vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync('runner.js','utf8'),sandbox);
 vm.runInContext(fs.readFileSync('script.js','utf8'),sandbox);
 const run=s=>vm.runInContext(s,sandbox);
 assert.match(elements.get('app').innerHTML,/Начать сборку/);
@@ -28,15 +36,17 @@ for(let i=0;i<6;i++){
 assert.equal(run('totalMelted()'),15);
 assert.equal(run('totalInstalled()'),6);
 assert.equal(run('screen'),'transition');
-run('rideScreen();ride.last=1000;ride.obstacles[0].x=240;tick(1050)');
+run('rideScreen();moveLane(-1);moveLane(-1)');
+assert.equal(run('ride.lane'),-1);
+run('moveLane(1);ride.last=1000;ride.obstacles[0].x=20;tick(1050)');
 assert.equal(run('state.collisions'),1);
-run('ride.obstacles[1].x=240;tick(1100);ride.obstacles[2].x=240;tick(1150)');
+run('ride.obstacles[1].x=ride.distance+20;ride.obstacles[1].lane=0;tick(1100);ride.obstacles[2].x=ride.distance+20;ride.obstacles[2].lane=0;tick(1150)');
 assert.equal(run('screen'),'finish');
 assert.equal(run('state.collisions'),3);
 assert.match(elements.get('app').innerHTML,/Подарки доставлены/);
 assert.match(elements.get('app').innerHTML,/Повторить поездку/);
 assert.equal(run('state.attempts'),1);
-run('rideScreen();ride.last=2000;ride.obstacles[0].x=240;tick(2050)');
+run('rideScreen();ride.last=2000;ride.obstacles[0].x=20;tick(2050)');
 assert.equal(run('state.attempts'),2);
 assert.equal(run('state.collisions'),4);
 assert.equal(run('ride.hit'),1);
@@ -46,6 +56,10 @@ assert.equal(run('state.lastRideCollisions'),1);
 assert.equal(run('totalInstalled()'),6);
 assert.equal(run('totalMelted()'),15);
 assert.equal(run('state.errors'),1);
+run('rideScreen();moveLane(1);ride.lanePosition=1;ride.last=3000;ride.obstacles[0].x=20;tick(3050)');
+assert.equal(run('ride.hit'),0);
+assert.equal(run('state.collisions'),4);
+run('ride.distance=ride.length;tick(3100)');
 run('state=fresh();screen="start";startScreen()');
 assert.equal(run('totalInstalled()'),0);
 console.log('OK: 15 tasks, 6 installations, errors, ride collisions and finish');

@@ -177,58 +177,46 @@ function transition(){
     '<button class="primary" data-action="ride">Поехали! '+arrow+'</button></section>';
 }
 
-const obstaclesArt = {
-  drift:'<path d="M3 52Q7 38 20 38Q25 23 41 31Q56 24 65 43Q74 45 77 54Z" fill="#c1d9ee" stroke="#799abb" stroke-width="2"/><path d="M14 44Q27 33 37 37" fill="none" stroke="#eef8ff" stroke-width="3"/>',
-  gift:'<path d="M15 24h48v32H15z" fill="#c65b96" stroke="#673b71" stroke-width="2"/><path d="M11 19h56v11H11z" fill="#ee89ba"/><path d="M35 19h9v37h-9z" fill="#ffcc84"/><path d="M39 19Q16 17 23 8Q30 2 39 19Q53 2 58 10Q63 18 39 19" fill="none" stroke="#ffcc84" stroke-width="4"/>',
-  ice:'<path d="M7 55L15 26L34 7L61 15L74 43L63 56Z" fill="#73b9de" stroke="#bceeff" stroke-width="2"/><path d="M15 26L36 33L34 7L52 29L61 15M36 33L30 55M52 29L63 56" fill="none" stroke="#c6f4ff" stroke-width="2"/>',
-  snowman:'<g stroke="#86a4bd" stroke-width="2"><circle cx="40" cy="42" r="17" fill="#d2e7f5"/><circle cx="40" cy="17" r="11" fill="#e1eff8"/></g><path d="M28 11h24l-4-9H33Z" fill="#544977"/><path d="M29 27h22l-5 5-15-1Z" fill="#e783b4"/><g fill="#36465e"><circle cx="36" cy="15" r="1.7"/><circle cx="44" cy="15" r="1.7"/><circle cx="40" cy="38" r="2"/><circle cx="40" cy="46" r="2"/></g>',
-  flake:'<g stroke="#abecff" stroke-width="3" stroke-linecap="round"><path d="M40 3v49M18 15l44 25M18 40l44-25M34 9l6 6 6-6M34 46l6-6 6 6M20 22l8-2-2-8M54 43l-2-8 8-2M20 33l8 2-2 8M54 12l-2 8 8 2"/></g>'
-};
 const obstacleNames={drift:'сугроб',gift:'подарок',ice:'ледяная глыба',snowman:'снеговик',flake:'снежинка'};
-function obstacleSvg(type){return '<svg viewBox="0 0 80 58" aria-hidden="true">'+obstaclesArt[type]+'</svg>';}
 function rideScreen(){
   screen='ride';cancelAnimationFrame(frame);
   state.attempts++;save();
   const types=['drift','gift','flake','ice','snowman','drift','flake','gift','ice'];
-  ride={distance:0,length:3100,speed:130,slow:0,jump:0,duck:false,hit:0,message:0,last:0,
-    obstacles:types.map((type,i)=>({type,x:620+i*290,passed:false,el:null}))};
+  const lanes=[0,-1,1,0,-1,1,0,1,-1];
+  ride={distance:0,length:3100,speed:130,slow:0,lane:0,lanePosition:0,hit:0,message:0,last:0,
+    obstacles:types.map((type,i)=>({type,lane:lanes[i],x:620+i*290,passed:false}))};
   app.innerHTML='<div class="screen-top"><div><div class="eyebrow">Ночная поездка</div><h2 class="screen-title">Дорога к подаркам</h2></div></div>'+
-    '<div class="ride-frame"><div class="city-track"></div>'+snow()+
+    '<div class="ride-frame runner-frame"><canvas id="runner-canvas" width="1000" height="500" aria-label="Заснеженная улица с тремя полосами"></canvas>'+
     '<div class="ride-hud"><span class="pill" id="ride-progress">До финиша · 100%</span><span class="pill" id="ride-hits">Столкновения: 0</span></div>'+
-    '<img class="road-bike" src="images/bike.svg" alt="Мотоцикл"><div class="ride-message" hidden></div></div>'+
-    '<div class="ride-controls"><button class="secondary" data-control="jump">↑ Прыжок</button><button class="secondary" data-control="duck">↓ Пригнуться</button></div>'+
-    '<p class="ride-help">↑ / W / пробел — прыжок · ↓ / S — пригнуться. Можно удерживать кнопку «Пригнуться».</p>';
-  ride.obstacles.forEach(o=>{
-    const el=document.createElement('div');el.className='obstacle '+(o.type==='flake'?'airborne':'');
-    el.innerHTML=obstacleSvg(o.type);app.querySelector('.ride-frame').append(el);o.el=el;
-  });
+    '<div class="ride-message" hidden></div></div>'+
+    '<div class="ride-controls"><button class="secondary" data-control="left">← Влево</button><button class="secondary" data-control="right">Вправо →</button></div>'+
+    '<p class="ride-help" id="lane-status" aria-live="polite">Полоса 2 из 3</p>'+
+    '<p class="ride-help">← / A — влево · → / D — вправо. На телефоне проведи пальцем по трассе или нажми кнопки.</p>';
   frame=requestAnimationFrame(tick);
 }
-function jump(){if(ride&&screen==='ride'&&ride.jump<=0&&!ride.duck)ride.jump=.85;}
+function moveLane(direction){
+  if(!ride||screen!=='ride')return;
+  const lane=Math.max(-1,Math.min(1,ride.lane+direction));
+  if(lane===ride.lane)return;
+  ride.lane=lane;
+  app.querySelector('#lane-status').textContent='Полоса '+(lane+2)+' из 3';
+}
 function tick(now){
   if(screen!=='ride'||!ride)return;
-  const r=ride, dt=r.last?Math.min((now-r.last)/1000,.05):0;r.last=now;
+  const r=ride, dt=r.last?Math.max(0,Math.min((now-r.last)/1000,.05)):0;r.last=now;
   r.slow=Math.max(0,r.slow-dt);r.message=Math.max(0,r.message-dt);
   r.distance+=r.speed*(r.slow>0?.48:1)*dt;
-  r.jump=Math.max(0,r.jump-dt);
-  const height=r.jump>0?Math.sin(Math.PI*(1-r.jump/.85))*105:0;
-  const bike=app.querySelector('.road-bike');
-  bike.style.transform='translateY(-'+height+'px) scaleY('+(r.duck?.65:1)+')';
-  bike.style.transformOrigin='bottom center';
-  const track=app.querySelector('.city-track');
-  track.style.backgroundPositionX=(-r.distance*1.1)+'px';
+  r.lanePosition+=(r.lane-r.lanePosition)*Math.min(1,dt*14);
   for(const o of r.obstacles){
-    const x=o.x-r.distance;
-    o.el.style.left=(x/10)+'%';
-    o.el.style.visibility=x< -100||x>1050?'hidden':'visible';
-    if(!o.passed&&x<300&&x+45>185){
-      const safe=o.type==='flake'?(r.duck&&height<12):height>38;
-      if(!safe){
+    const distance=o.x-r.distance;
+    if(!o.passed&&distance<=30&&distance>=-40){
+      if(Math.abs(o.lane-r.lanePosition)<.48){
         o.passed=true;r.hit++;state.collisions++;r.slow=.9;r.message=1.4;r.lastType=o.type;save();
       }
     }
-    if(x+45<185)o.passed=true;
+    if(distance< -40)o.passed=true;
   }
+  RunnerScene.draw(app.querySelector('#runner-canvas'),r,now);
   app.querySelector('#ride-progress').textContent='До финиша · '+Math.max(0,Math.ceil((1-r.distance/r.length)*100))+'%';
   app.querySelector('#ride-hits').textContent='Столкновения: '+r.hit;
   const msg=app.querySelector('.ride-message');msg.hidden=r.message<=0;
@@ -265,23 +253,34 @@ app.addEventListener('click',e=>{
       }
       break;
   }
-  if(b.dataset.control==='jump')jump();
+  if(b.dataset.control==='left')moveLane(-1);
+  if(b.dataset.control==='right')moveLane(1);
 });
+let swipeStart=null;
 app.addEventListener('pointerdown',e=>{
-  if(e.target.closest('[data-control="duck"]')&&ride){ride.duck=true;e.target.setPointerCapture?.(e.pointerId);}
+  if(screen==='ride'&&e.target.id==='runner-canvas'){
+    swipeStart={x:e.clientX,id:e.pointerId};
+    e.target.setPointerCapture?.(e.pointerId);
+  }
 });
-window.addEventListener('pointerup',()=>{if(ride)ride.duck=false;});
-window.addEventListener('pointercancel',()=>{if(ride)ride.duck=false;});
+window.addEventListener('pointerup',e=>{
+  if(swipeStart&&e.pointerId===swipeStart.id){
+    const dx=e.clientX-swipeStart.x;
+    if(Math.abs(dx)>25)moveLane(dx<0?-1:1);
+    swipeStart=null;
+  }
+});
+window.addEventListener('pointercancel',()=>{swipeStart=null;});
 window.addEventListener('keydown',e=>{
   if(screen!=='ride')return;
   const k=e.key.toLowerCase();
-  if(['arrowup','arrowdown','w','s',' '].includes(k)){
-    e.preventDefault();if(!e.repeat&&['arrowup','w',' '].includes(k))jump();
-    if(['arrowdown','s'].includes(k))ride.duck=true;
+  const left=k==='arrowleft'||k==='a'||e.code==='KeyA';
+  const right=k==='arrowright'||k==='d'||e.code==='KeyD';
+  if(left||right){
+    e.preventDefault();if(!e.repeat)moveLane(left?-1:1);
   }
 });
-window.addEventListener('keyup',e=>{if(ride&&['arrowdown','s'].includes(e.key.toLowerCase()))ride.duck=false;});
-window.addEventListener('blur',()=>{if(ride)ride.duck=false;});
+window.addEventListener('blur',()=>{swipeStart=null;});
 document.getElementById('motion').addEventListener('click',()=>{
   motionOff=!motionOff;document.body.classList.toggle('motion-off',motionOff);
   document.getElementById('motion').setAttribute('aria-pressed',String(motionOff));

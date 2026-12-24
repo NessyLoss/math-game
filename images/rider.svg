@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 210">
+<defs>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#6b83b6"/><stop offset=".48" stop-color="#344b80"/><stop offset="1" stop-color="#1b294e"/></linearGradient>
+ <linearGradient id="helmet" x2=".8" y2="1"><stop stop-color="#c5f8ff"/><stop offset=".36" stop-color="#53b9d1"/><stop offset=".7" stop-color="#366398"/><stop offset="1" stop-color="#222d5c"/></linearGradient>
+ <linearGradient id="body" x2=".8" y2="1"><stop stop-color="#a8f4fa"/><stop offset=".4" stop-color="#328faf"/><stop offset=".72" stop-color="#454d93"/><stop offset="1" stop-color="#20284c"/></linearGradient>
+ <linearGradient id="tire" x2="1" y2="0"><stop stop-color="#151a30"/><stop offset=".5" stop-color="#414862"/><stop offset="1" stop-color="#14182b"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="90" cy="197" rx="54" ry="10" fill="#12152e" opacity=".65"/>
+<path d="M75 143Q68 174 76 198Q90 204 104 198Q112 174 105 143Z" fill="url(#tire)" stroke="#10162b" stroke-width="3"/>
+<path d="M82 164l5 8-5 8m16-16-5 8 5 8m-14 3 6 7 6-7" fill="none" stroke="#66708b" stroke-width="2"/>
+<path d="M48 122L57 171L70 174L72 151M132 122L123 171L110 174L108 151" fill="#303752" stroke="#171e37" stroke-width="3"/>
+<path d="M46 159l-5 23 14 4 9-22M134 159l5 23-14 4-9-22" fill="#282d49" stroke="#141a30" stroke-width="3"/>
+<path d="M64 101L40 118L31 111L52 91M116 101L140 118L149 111L128 91" fill="#3c507c" stroke="#192849" stroke-width="4"/>
+<path d="M29 110L20 107M151 110L160 107" stroke="#a1b5cc" stroke-width="5" stroke-linecap="round"/>
+<path d="M57 83Q42 91 45 118L56 143Q90 152 124 143L135 118Q138 91 123 83L106 73H74Z" fill="url(#coat)" stroke="#222c4e" stroke-width="3"/>
+<path d="M55 100Q90 113 125 100M62 128Q90 138 118 128" fill="none" stroke="#748bb3" stroke-width="2"/>
+<path d="M76 90L90 106L104 90L100 82H80Z" fill="#263859"/>
+<path d="M59 64Q49 36 66 18Q90 0 114 18Q131 36 121 64L108 76H72Z" fill="url(#helmet)" stroke="#25335d" stroke-width="3"/>
+<path d="M82 10L78 43L84 68H96L102 43L98 10Q90 6 82 10Z" fill="#a5dfea" opacity=".8"/>
+<path d="M59 48Q90 59 121 48L119 62Q90 72 61 62Z" fill="#263759" stroke="#6287aa" stroke-width="2"/>
+<path d="M68 26Q74 17 81 16" stroke="#ddfbff" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M67 71Q90 80 113 71L119 82Q91 94 61 82Z" fill="#ef83af" stroke="#a34c7b" stroke-width="2"/>
+<path d="M109 80Q137 73 153 89L170 88Q148 102 132 94L104 88Z" fill="#e875a6" stroke="#9c497a" stroke-width="2"/>
+<path d="M62 135Q90 121 118 135L124 156L106 175Q90 181 74 175L56 156Z" fill="url(#body)" stroke="#18284e" stroke-width="3"/>
+<path d="M65 143Q90 134 115 143L110 154Q90 160 70 154Z" fill="#ff75a1" stroke="#ffd0db" stroke-width="2" filter="url(#glow)"/>
+<path d="M77 164L83 176H97L103 164" fill="#25355e" stroke="#8bdde7" stroke-width="2"/>
+<path d="M55 155l-7 11 7 5 10-12M125 155l7 11-7 5-10-12" fill="#8096b5" stroke="#25304b" stroke-width="2"/>
+</svg>
