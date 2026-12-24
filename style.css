@@ -143,3 +143,73 @@ button.node-card:hover{border-color:var(--cyan);transform:translateY(-2px)}
 .success-view>img{max-width:min(620px,90%);margin:18px auto}
 .finish-view:before,.finish-view:after{content:"✺";position:absolute;color:#ef9ccf;font-size:38px;top:14%;left:10%;text-shadow:0 0 18px #ee78c4;pointer-events:none}
 .finish-view:after{content:"✦";left:auto;right:10%;top:19%;color:#95e9f5;text-shadow:0 0 18px #70dcff}
+
+/* Holiday decorations */
+body{
+  background-image:radial-gradient(circle at 12px 19px,#c6e8ff35 1px,transparent 1.8px),
+    radial-gradient(circle at 53px 47px,#f9d29d2b 1px,transparent 1.7px),
+    radial-gradient(ellipse at 75% 0%,#30234c 0,transparent 44%),
+    radial-gradient(ellipse at 4% 55%,#18304a 0,transparent 37%);
+  background-size:83px 71px,107px 91px,auto,auto;
+}
+.topbar{position:relative;border-bottom:1px solid #735b61}
+.topbar:after{
+  content:"";position:absolute;left:40px;right:40px;bottom:-4px;height:7px;pointer-events:none;
+  background:radial-gradient(circle,#ffd994 0 2px,#e6a75966 3px,transparent 5px) 0 0/76px 7px repeat-x,
+    radial-gradient(circle,#ff9aca 0 2px,#e66ba666 3px,transparent 5px) 25px 0/76px 7px repeat-x,
+    radial-gradient(circle,#94e9dc 0 2px,#68cbbb66 3px,transparent 5px) 50px 0/76px 7px repeat-x;
+}
+.brand-mark{border-color:#d6ad75;color:#ffdc91;background:linear-gradient(145deg,#34554d,#29384a);box-shadow:0 0 20px #ffc47d28}
+.hero{min-height:475px;border-color:#637580;box-shadow:0 18px 50px #070b1b66,0 0 25px #e7ae6b13}
+.holiday-garland{
+  position:absolute;z-index:4;top:0;left:0;right:0;height:76px;pointer-events:none;
+  background:url('images/garland.svg') left top/360px 76px repeat-x;
+}
+.hanging-ornaments{
+  position:absolute;z-index:3;top:35px;right:12px;width:clamp(90px,12%,160px);pointer-events:none;
+  filter:drop-shadow(0 3px 6px #10172b99);
+}
+.festive-tree{
+  position:absolute;z-index:2;right:1%;bottom:16%;width:clamp(90px,13%,165px);pointer-events:none;
+  filter:drop-shadow(0 5px 8px #11192d80);
+}
+.hero-copy{padding-top:79px}
+.hero .eyebrow,.screen-top .eyebrow,.celebration .eyebrow{color:#f3cc8b}
+.hero .eyebrow:before,.screen-top .eyebrow:before,.celebration .eyebrow:before{background:#f3cc8b;box-shadow:0 0 9px #f3cc8b}
+.hero h1 span{color:#a6f1ed;text-shadow:0 0 26px #62d7cf45}
+.primary{background:linear-gradient(110deg,#ffdb99,#f2b6cc);border-color:#ffe3aa;color:#38243a;box-shadow:0 5px 24px #f2ad8038}
+.scene-label{border-color:#b29165;background:#29233bc9;color:#ffe1ad}
+.section-head h2:before{content:"❄";display:inline-block;color:#a6e9e9;font-size:.72em;margin-right:10px;text-shadow:0 0 12px #7ce9f2}
+.node-card{border-color:#475469;background:linear-gradient(155deg,#293349,#19223b)}
+.node-art{
+  background:radial-gradient(circle at 16% 23%,#ebfaff 0 1px,transparent 2px),
+    radial-gradient(circle at 83% 18%,#ffdd9b 0 1.5px,transparent 3px),
+    radial-gradient(ellipse at center,#405b7c 0,#263453 43%,#1d2844 75%);
+}
+.node-art:after{content:"✦";position:absolute;right:8px;bottom:4px;color:#f5ce90;opacity:.65;font-size:12px;pointer-events:none}
+.node-meta{color:#e4c28e}
+.story-strip{border-color:#66515d;background:linear-gradient(110deg,#30253e,#1b2840)}
+.footer{border-color:#68515d;color:#d4bd9c}
+.panel,.celebration{border-color:#43556a}
+.celebration{position:relative;overflow:hidden;padding-top:68px}
+.celebration:before{
+  content:"";position:absolute;top:0;left:0;right:0;height:60px;pointer-events:none;
+  background:url('images/garland.svg') left top/285px 60px repeat-x;
+}
+.finish-view:before{content:"";font-size:0;left:0;top:0}
+.finish-view:after{content:"✦";top:18%;right:7%;color:#ffdc99;text-shadow:0 0 20px #ffc47d}
+.ride-frame,.workshop-stage{border-color:#596277}
+@media(max-width:900px){
+  .hero{min-height:405px}
+  .hero-copy{padding-top:75px}
+  .topbar:after{left:22px;right:22px}
+  .festive-tree{width:90px;bottom:18%}
+}
+@media(max-width:600px){
+  .hero{min-height:0}
+  .hero-copy{padding-top:66px}
+  .hanging-ornaments{width:70px;right:4px;top:32px}
+  .festive-tree{width:65px;bottom:5%;right:0}
+  .hero-bike{width:82%;margin-right:7%}
+  .topbar:after{left:15px;right:15px}
+}

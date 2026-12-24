@@ -83,7 +83,9 @@ function speaker(id,line){
 function startScreen(){
   const resume=totalMelted()>0;
   app.innerHTML='<section class="hero"><div class="hero-scene"></div><div class="hero-shade"></div><img class="hero-bike" src="images/bike.svg" alt="Неоновый мотоцикл в зимнем гараже">'+snow()+
-    '<div class="hero-copy"><div class="eyebrow">Новогоднее приключение</div><h1>Аниме-гараж:<span>Снежный дрифт</span></h1>'+
+    '<div class="holiday-garland" aria-hidden="true"></div><img class="hanging-ornaments" src="images/ornaments.svg" alt="" aria-hidden="true">'+
+    '<img class="festive-tree" src="images/festive-tree.svg" alt="" aria-hidden="true">'+
+    '<div class="hero-copy"><div class="eyebrow">Новогоднее приключение</div><h1>Мотогараж:<span>Снежный дрифт</span></h1>'+
     '<p>Ледяной дух заморозил детали мотоцикла. Решай задачи, растапливай лёд и собирай мотоцикл вместе с командой!</p>'+
     '<button class="primary" data-action="start">'+(resume?'Продолжить сборку':'Начать сборку')+arrow+'</button></div><div class="scene-label">✦ &nbsp; ГАРАЖ «СНЕЖНЫЕ ЗВЁЗДЫ»</div></section>'+
     '<section><div class="section-head"><div><h2>Детали мотоцикла</h2><p>6 узлов · 15 ледяных слоёв · математика за 9 класс</p></div><span class="pill">❄ &nbsp; Все детали заморожены</span></div>'+

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 150">
+<defs>
+ <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff3bd"/><stop offset=".35" stop-color="#e9ac57"/><stop offset="1" stop-color="#9c5730"/></linearGradient>
+ <linearGradient id="berry" x2=".8" y2="1"><stop stop-color="#ffc0d4"/><stop offset=".35" stop-color="#d95587"/><stop offset="1" stop-color="#792a59"/></linearGradient>
+ <linearGradient id="ice" x2=".8" y2="1"><stop stop-color="#d2fff9"/><stop offset=".4" stop-color="#67c9bd"/><stop offset="1" stop-color="#287d83"/></linearGradient>
+</defs>
+<g stroke="#e5c28a" stroke-width="1.5"><path d="M37 0v30M93 0v58M142 0v26"/></g>
+<g transform="translate(37 45)"><rect x="-6" y="-17" width="12" height="7" rx="2" fill="url(#gold)"/><circle r="13" fill="url(#berry)" stroke="#ffb5ce"/><ellipse cx="-5" cy="-5" rx="3" ry="5" fill="#ffd7e5" opacity=".8"/><path d="M-12 4q12 7 24 0" fill="none" stroke="#f7c37d" stroke-width="2"/></g>
+<g transform="translate(93 78)"><rect x="-5" y="-21" width="10" height="7" rx="2" fill="url(#gold)"/><path d="M0-15L6-5L17 0L6 5L0 19L-6 5L-17 0L-6-5Z" fill="url(#gold)" stroke="#ffe0a1"/><path d="M0-10V13M-10 0H10" stroke="#fff0b6" stroke-width="1.5"/></g>
+<g transform="translate(142 43)"><rect x="-5" y="-18" width="10" height="6" rx="2" fill="url(#gold)"/><path d="M0-12Q20 4 0 22Q-20 4 0-12" fill="url(#ice)" stroke="#a1e6d9"/><path d="M-9 5q9 6 18 0" fill="none" stroke="#f3ce88" stroke-width="2"/><ellipse cx="-5" cy="-1" rx="2" ry="5" fill="#d2fff5" opacity=".8"/></g>
+</svg>
