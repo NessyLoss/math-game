@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#161b44"/><stop offset=".62" stop-color="#625187"/><stop offset="1" stop-color="#b782ad"/></linearGradient>
+ <linearGradient id="street" x2="0" y2="1"><stop stop-color="#455076"/><stop offset="1" stop-color="#18223e"/></linearGradient>
+ <linearGradient id="building" x2="1" y2=".6"><stop stop-color="#40466c"/><stop offset="1" stop-color="#222b4d"/></linearGradient>
+ <pattern id="win" width="29" height="32" patternUnits="userSpaceOnUse"><rect x="7" y="7" width="12" height="13" rx="1" fill="#ffc48d" opacity=".8"/><path d="M13 7v13" stroke="#755883" stroke-width="2"/></pattern>
+ <pattern id="snow" width="106" height="80" patternUnits="userSpaceOnUse"><g fill="#e1f4ff" opacity=".8"><circle cx="13" cy="12" r="2"/><circle cx="70" cy="27" r="1.5"/><circle cx="37" cy="59" r="1"/><circle cx="96" cy="68" r="2"/></g></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="tree"><path d="M-5 0v-22h10V0" fill="#654a67"/><path d="M0-110L-30-63H-19L-42-34H-27L-48-12Q0 0 48-12L27-34H42L19-63H30Z" fill="#246174" stroke="#1b435b" stroke-width="2"/><path d="M0-110L-28-67L-12-72L0-85L13-71L28-67ZM-20-62L-39-37L-17-44L0-57L15-44L39-37L20-62ZM-29-33L-46-13L-20-19L0-29L20-20L46-13L29-33Z" fill="#a3c2d8"/><g fill="#ffb5d8" filter="url(#glow)"><circle cy="-73" r="2.5"/><circle cx="-12" cy="-48" r="2.5"/><circle cx="14" cy="-43" r="2.5"/><circle cx="-23" cy="-24" r="2.5"/><circle cx="5" cy="-27" r="2.5"/><circle cx="25" cy="-19" r="2.5"/></g></g>
+</defs>
+<path d="M0 0h1200v480H0z" fill="url(#sky)"/>
+<circle cx="940" cy="70" r="36" fill="#d2c8f2" opacity=".8"/>
+<g fill="#39365e"><path d="M0 280V111h47v169h13V83h65v197h20V133h54v147h15V105h62v175h15V65h53v215h15V119h65v161h10V95h53v185h16V140h62v140h20V102h56v178h16V73h58v207h18V122h63v158h16V97h60v183h18V135h56v145h14V85h65v195h14V115h65v165h18V90h60v190h19V120h50v160h15V78h56v202h13V130h48v150Z"/></g>
+<g stroke="#242b49" stroke-width="3">
+ <path d="M0 305V160L160 138L185 153V305Z" fill="url(#building)"/><path d="M190 305V110L339 96L365 114V305Z" fill="url(#building)"/>
+ <path d="M371 305V169L506 150L532 168V305Z" fill="url(#building)"/><path d="M536 305V126L706 110L727 127V305Z" fill="url(#building)"/>
+ <path d="M732 305V158L880 142L903 160V305Z" fill="url(#building)"/><path d="M909 305V100L1065 86L1092 104V305Z" fill="url(#building)"/>
+ <path d="M1095 305V160L1200 145V305Z" fill="url(#building)"/>
+</g>
+<g fill="url(#win)" opacity=".8"><path d="M8 169l141-19v100H8ZM201 119l129-12v137H201ZM381 177l119-18v92H381ZM547 136l148-14v123H547ZM743 168l127-15v99H743ZM919 110l136-14v148H919ZM1104 170l96-14v94h-96Z"/></g>
+<g fill="none" stroke="#a1bbd4" stroke-width="6"><path d="M0 160l160-22 25 15M190 110l149-14 26 18M371 169l135-19 26 18M536 126l170-16 21 17M732 158l148-16 23 18M909 100l156-14 27 18M1095 160l105-15"/></g>
+<g filter="url(#glow)" font-family="sans-serif" font-weight="bold" text-anchor="middle">
+ <rect x="35" y="251" width="99" height="28" rx="4" fill="#522a58" stroke="#f492d0" stroke-width="2"/><text x="84" y="270" font-size="13" fill="#ffb2df">КОФЕ</text>
+ <rect x="236" y="256" width="84" height="27" rx="4" fill="#254259" stroke="#75e8f4" stroke-width="2"/><text x="278" y="274" font-size="12" fill="#b4faff">NEON</text>
+ <rect x="567" y="250" width="119" height="30" rx="4" fill="#522a58" stroke="#f492d0" stroke-width="2"/><text x="626" y="270" font-size="13" fill="#ffb2df">ПОДАРКИ</text>
+ <rect x="938" y="252" width="105" height="28" rx="4" fill="#254259" stroke="#75e8f4" stroke-width="2"/><text x="991" y="271" font-size="13" fill="#b4faff">ЗИМА</text>
+</g>
+<path d="M0 302Q65 286 124 302T260 298T409 300T558 297T716 301T874 297T1034 301T1200 296V337H0Z" fill="#b2c7dc"/>
+<path d="M0 322H1200V480H0Z" fill="url(#street)"/><path d="M0 326H1200" stroke="#7595b5" stroke-width="5"/><path d="M0 396H1200" stroke="#8fa0bf" stroke-width="3" stroke-dasharray="65 40" opacity=".6"/>
+<g opacity=".18" stroke-linecap="round" stroke-width="5"><path d="M40 345h100m410 7h94m270-8h100" stroke="#f28dc7"/><path d="M223 361h110m421-15h91m270 17h75" stroke="#72e4f3"/></g>
+<g><use href="#tree" transform="translate(165 315) scale(.8)"/><use href="#tree" transform="translate(495 315) scale(.8)"/><use href="#tree" transform="translate(887 315) scale(.8)"/><use href="#tree" transform="translate(1150 315) scale(.8)"/></g>
+<path d="M0 0h1200v325H0Z" fill="url(#snow)"/>
+</svg>

@@ -1,0 +1,39 @@
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const elements=new Map(), listeners={};
+function element(){
+  return {innerHTML:'',style:{},classList:{add(){},toggle(){}},addEventListener(){},setAttribute(){},
+    querySelector(){return element();},append(){},prepend(){},insertAdjacentHTML(){},focus(){},remove(){}};
+}
+const document={body:element(),getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element};
+const sandbox={document,window:{addEventListener(){}},localStorage:{getItem(){return null;},setItem(){}},
+  requestAnimationFrame(){return 1;},cancelAnimationFrame(){},setTimeout(){},console};
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync('script.js','utf8'),sandbox);
+const run=s=>vm.runInContext(s,sandbox);
+assert.match(elements.get('app').innerHTML,/Начать сборку/);
+assert.equal(run('tasks.length'),15);
+assert.equal(run('nodes.reduce((s,n)=>s+n.layers,0)'),15);
+run("screen='assembly';assembly();answer(0)");
+assert.equal(run('state.errors'),1);
+assert.equal(run('totalMelted()'),0);
+assert.equal(run('hintOpen'),true);
+for(let i=0;i<6;i++){
+  while(run('state.melted[state.current]<nodes[state.current].layers')){
+    run('answer(tasks.find(t=>t.node===state.current&&t.layer===state.melted[state.current]+1).correct)');
+  }
+  assert.equal(run('state.installed[state.current]'),false);
+  assert.match(elements.get('app').innerHTML,/Установить/);
+  run('install()');
+}
+assert.equal(run('totalMelted()'),15);
+assert.equal(run('totalInstalled()'),6);
+assert.equal(run('screen'),'transition');
+run('rideScreen();ride.last=1000;ride.obstacles[0].x=240;tick(1050)');
+assert.equal(run('state.collisions'),1);
+run('ride.obstacles[1].x=240;tick(1100);ride.obstacles[2].x=240;tick(1150)');
+assert.equal(run('screen'),'finish');
+assert.equal(run('state.collisions'),3);
+assert.match(elements.get('app').innerHTML,/Подарки доставлены/);
+run('state=fresh();screen="start";startScreen()');
+assert.equal(run('totalInstalled()'),0);
+console.log('OK: 15 tasks, 6 installations, errors, ride collisions and finish');
