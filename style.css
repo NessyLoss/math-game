@@ -213,3 +213,6 @@ body{
   .hero-bike{width:82%;margin-right:7%}
   .topbar:after{left:15px;right:15px}
 }
+.finish-view .ride-summary{font-size:14px;font-weight:500;color:var(--muted);margin:0 auto 16px}
+.new-game{margin-top:12px}
+.new-game .secondary{min-height:36px;font-size:13px;font-weight:600}

@@ -34,7 +34,7 @@ const tasks = [
 ].map(([node,layer,question,answers,correct,hint,character]) => ({node,layer,question,answers,correct,hint,character}));
 
 const app = document.getElementById('app');
-const fresh = () => ({current:0, melted:[0,0,0,0,0,0], installed:[false,false,false,false,false,false], errors:0, collisions:0});
+const fresh = () => ({current:0, melted:[0,0,0,0,0,0], installed:[false,false,false,false,false,false], errors:0, collisions:0, attempts:0, lastRideCollisions:0});
 let state = fresh(), screen = 'start', feedback = null, hintOpen = false, wrong = -1;
 let ride = null, frame = 0, svgId = 0, motionOff = false;
 try {
@@ -43,7 +43,12 @@ try {
       saved.melted.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=nodes[i].layers) &&
       saved.installed.every((v,i)=>typeof v==='boolean'&&(!v||saved.melted[i]===nodes[i].layers)) &&
       Number.isInteger(saved.current) && saved.current>=0 && saved.current<6 &&
-      Number.isInteger(saved.errors) && saved.errors>=0 && Number.isInteger(saved.collisions) && saved.collisions>=0) state = saved;
+      Number.isInteger(saved.errors) && saved.errors>=0 && Number.isInteger(saved.collisions) && saved.collisions>=0) {
+    state = saved;
+    // Keep progress saved by earlier versions of the game.
+    state.attempts = Number.isInteger(saved.attempts) && saved.attempts>=0 ? saved.attempts : (saved.collisions>0 ? 1 : 0);
+    state.lastRideCollisions = Number.isInteger(saved.lastRideCollisions) && saved.lastRideCollisions>=0 ? saved.lastRideCollisions : saved.collisions;
+  }
 } catch (_) {}
 function save(){try{localStorage.setItem('snowGarageV1',JSON.stringify(state));}catch(_){}}
 const totalMelted = () => state.melted.reduce((a,b)=>a+b,0);
@@ -87,8 +92,8 @@ function startScreen(){
     '<img class="festive-tree" src="images/festive-tree.svg" alt="" aria-hidden="true">'+
     '<div class="hero-copy"><div class="eyebrow">Новогоднее приключение</div><h1>Мотогараж:<span>Снежный дрифт</span></h1>'+
     '<p>Ледяной дух заморозил детали мотоцикла. Решай задачи, растапливай лёд и собирай мотоцикл вместе с командой!</p>'+
-    '<button class="primary" data-action="start">'+(resume?'Продолжить сборку':'Начать сборку')+arrow+'</button></div><div class="scene-label">✦ &nbsp; ГАРАЖ «СНЕЖНЫЕ ЗВЁЗДЫ»</div></section>'+
-    '<section><div class="section-head"><div><h2>Детали мотоцикла</h2><p>6 узлов · 15 ледяных слоёв · математика за 9 класс</p></div><span class="pill">❄ &nbsp; Все детали заморожены</span></div>'+
+    '<button class="primary" data-action="start">'+(totalInstalled()===6?'К поездке':resume?'Продолжить сборку':'Начать сборку')+arrow+'</button></div><div class="scene-label">✦ &nbsp; ГАРАЖ «СНЕЖНЫЕ ЗВЁЗДЫ»</div></section>'+
+    '<section><div class="section-head"><div><h2>Детали мотоцикла</h2><p>6 узлов · 15 ледяных слоёв · математика за 9 класс</p></div><span class="pill">'+(totalInstalled()===6?'✓ &nbsp; Мотоцикл собран':resume?'❄ &nbsp; Сборка продолжается':'❄ &nbsp; Все детали заморожены')+'</span></div>'+
     '<div class="node-grid">'+nodes.map((_,i)=>card(i)).join('')+'</div></section>'+
     '<div class="story-strip"><img src="images/spirit.svg" alt="Ледяной дух"><div><strong>Ледяной дух</strong><p>«Я заморозил ваши детали! Сумеете растопить весь лёд?»</p></div></div>';
 }
@@ -183,6 +188,7 @@ const obstacleNames={drift:'сугроб',gift:'подарок',ice:'ледян�
 function obstacleSvg(type){return '<svg viewBox="0 0 80 58" aria-hidden="true">'+obstaclesArt[type]+'</svg>';}
 function rideScreen(){
   screen='ride';cancelAnimationFrame(frame);
+  state.attempts++;save();
   const types=['drift','gift','flake','ice','snowman','drift','flake','gift','ice'];
   ride={distance:0,length:3100,speed:130,slow:0,jump:0,duck:false,hit:0,message:0,last:0,
     obstacles:types.map((type,i)=>({type,x:620+i*290,passed:false,el:null}))};
@@ -218,7 +224,7 @@ function tick(now){
     if(!o.passed&&x<300&&x+45>185){
       const safe=o.type==='flake'?(r.duck&&height<12):height>38;
       if(!safe){
-        o.passed=true;r.hit++;state.collisions=r.hit;r.slow=.9;r.message=1.4;r.lastType=o.type;save();
+        o.passed=true;r.hit++;state.collisions++;r.slow=.9;r.message=1.4;r.lastType=o.type;save();
       }
     }
     if(x+45<185)o.passed=true;
@@ -231,13 +237,16 @@ function tick(now){
   frame=requestAnimationFrame(tick);
 }
 function finish(){
-  cancelAnimationFrame(frame);screen='finish';ride=null;save();
+  cancelAnimationFrame(frame);screen='finish';state.lastRideCollisions=ride ? ride.hit : 0;ride=null;save();
   app.innerHTML='<section class="celebration finish-view">'+snow()+'<div class="eyebrow">Поездка завершена</div>'+
     '<h1 class="screen-title">Подарки доставлены!</h1><p>С Новым годом!</p>'+
     '<img src="images/home.svg" alt="Заснеженный дом с праздничной ёлкой">'+
     '<div class="final-stats">'+stat('Узлы',6,6)+stat('Слои льда',15,15)+
-    '<div class="stat"><strong>Ошибок: '+state.errors+'</strong></div><div class="stat"><strong>Столкновений: '+state.collisions+'</strong></div></div>'+
-    '<button class="primary" data-action="replay">Сыграть ещё раз '+arrow+'</button></section>'+
+    '<div class="stat"><strong>Ошибок: '+state.errors+'</strong></div><div class="stat"><strong>Поездок: '+state.attempts+'</strong></div>'+
+    '<div class="stat"><strong>Столкновений всего: '+state.collisions+'</strong></div></div>'+
+    '<p class="ride-summary">Столкновений в последней поездке: '+state.lastRideCollisions+'. Мотоцикл остаётся собранным.</p>'+
+    '<button class="primary" data-action="ride">Повторить поездку '+arrow+'</button>'+
+    '<div class="new-game"><button class="secondary" data-action="new-game">Новая сборка</button></div></section>'+
     '<div class="story-strip"><img src="images/spirit.svg" alt="Ледяной дух"><div><strong>Ледяной дух</strong><p>«Вы растопили весь мой лёд. Счастливого пути!»</p></div></div>'+
     '<div class="team-strip">'+['aya','ren','mika','yuki'].map(id=>'<div><img src="'+characters[id].portrait+'" alt=""><span>'+characters[id].name+' 👋</span></div>').join('')+'</div>';
 }
@@ -250,7 +259,11 @@ app.addEventListener('click',e=>{
     case 'hint':hintOpen=!hintOpen;assembly();break;
     case 'install':install();break;
     case 'ride':rideScreen();break;
-    case 'replay':state=fresh();save();screen='start';clearTask();startScreen();break;
+    case 'new-game':
+      if(window.confirm('Начать новую сборку? Узлы и вся статистика будут сброшены.')){
+        state=fresh();save();screen='start';clearTask();startScreen();
+      }
+      break;
   }
   if(b.dataset.control==='jump')jump();
 });
