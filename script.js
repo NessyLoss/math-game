@@ -187,7 +187,7 @@ function install(){
   const stageEl=app.querySelector('.workshop-stage');
   if(stageEl)stageEl.classList.add('clicked-in');
 }
-function transition(){
+function transition(celebrate=false){
   if(state.tuned<tuningTasks.length){
     screen='tuning-intro';
     app.innerHTML='<section class="celebration success-view">'+snow()+'<div class="eyebrow">Сборка завершена</div><h1 class="screen-title">Мотоцикл собран!</h1>'+
@@ -196,18 +196,39 @@ function transition(){
     return;
   }
   screen='transition';
-  app.innerHTML='<section class="celebration success-view">'+snow()+'<div class="eyebrow">Сборка завершена</div><h1 class="screen-title">Мотоцикл собран!</h1>'+
-    '<img src="images/bike.svg" alt="Собранный мотоцикл"><p>Осталось доехать до дома с подарками.</p>'+
+  app.innerHTML='<section class="celebration success-view">'+snow()+'<div class="eyebrow">Настройка завершена</div><h1 class="screen-title">Мотоцикл собран!</h1>'+
+    '<div class="tune-finale '+(celebrate?'celebrate-power':'')+'"><img src="images/bike.svg" alt="Собранный мотоцикл">'+powerSparks()+'</div><p>Все узлы настроены. Осталось доехать до дома с подарками.</p>'+
     '<button class="primary" data-action="ride">Поехали! '+arrow+'</button></section>';
+}
+function powerSparks(count=12){
+  return '<div class="power-sparks" aria-hidden="true">'+Array.from({length:count},(_,i)=>
+    '<i style="--angle:'+i*360/count+'deg;--delay:'+(i%3)*35+'ms"></i>').join('')+'</div>';
+}
+function nodeCharge(i){
+  return tuningTasks.slice(0,state.tuned).filter(t=>t.node===i).length;
+}
+function tuningWorkshop(active){
+  const charge=nodeCharge(active);
+  return '<section class="panel workshop tuning-workshop">'+
+    '<div class="tune-core" id="tune-core" style="--charge:'+(charge*50)+'%">'+
+      '<div class="tune-orbit" aria-hidden="true"></div><div class="tune-core-art">'+nodeArt(active,false)+'</div>'+powerSparks()+
+    '</div><div class="tune-caption"><div class="eyebrow">Узел '+pad(active+1)+'</div><h2>'+nodes[active].name+'</h2>'+
+    '<p class="subtle">Каждый верный ответ добавляет 50% заряда.</p></div>'+
+    '<div class="tune-grid">'+nodes.map((n,i)=>{
+      const count=nodeCharge(i);
+      return '<div class="tune-tile '+(i===active?'current ':'')+(count===2?'powered':'')+'" data-tune-node="'+i+'">'+
+        '<div class="tune-tile-art">'+nodeArt(i,false)+'</div><strong>'+n.name+'</strong>'+
+        '<div class="charge-bars" aria-label="Заряд '+count+' из 2"><i class="'+(count>0?'lit':'')+'"></i><i class="'+(count>1?'lit':'')+'"></i></div>'+
+        '<small>'+(count===2?'Настроен':count*50+'%')+'</small>'+powerSparks(8)+'</div>';
+    }).join('')+'</div></section>';
 }
 function tuningScreen(){
   if(state.tuned>=tuningTasks.length){clearTask();transition();return;}
   screen='tuning';
-  const task=tuningTasks[state.tuned], node=nodes[task.node];
+  const task=tuningTasks[state.tuned];
   app.innerHTML='<div class="screen-top"><div><div class="eyebrow">Перед поездкой</div><h1 class="screen-title">Настройка мотоцикла</h1></div>'+
     '<div class="progress-pair">'+stat('Настройка',state.tuned,tuningTasks.length)+'</div></div>'+
-    '<div class="assembly-layout"><section class="panel workshop"><div class="melt-box"><div class="node-art">'+nodeArt(task.node,false)+'</div></div>'+
-    '<div class="eyebrow">Узел '+pad(task.node+1)+'</div><h2>'+node.name+'</h2><p class="subtle">Реши две задачи, чтобы завершить настройку узла.</p></section>'+
+    '<div class="assembly-layout">'+tuningWorkshop(task.node)+
     '<section class="panel task">'+speaker(task.character,'Проверим расчёты перед выездом.')+
     '<div class="eyebrow">Уровень ОГЭ · '+pad(state.tuned+1)+' из '+tuningTasks.length+'</div><h2>'+task.question+'</h2>'+
     '<div class="answers">'+task.answers.map((a,j)=>'<button class="answer '+(wrong===j?'wrong':'')+'" data-tune-answer="'+j+'"><span>'+['А','Б','В'][j]+'</span>'+a+'</button>').join('')+'</div>'+
@@ -225,7 +246,14 @@ function tuneAnswer(j){
   }
   state.tuned++;save();clearTask();
   feedback={text:'Верно! Настройка продвигается.'};
+  if(state.tuned===tuningTasks.length){clearTask();transition(true);return;}
   tuningScreen();
+  const tile=app.querySelector('[data-tune-node="'+task.node+'"]');
+  if(tile)tile.classList.add('tune-pulse');
+  if(tuningTasks[state.tuned].node===task.node){
+    const core=app.querySelector('#tune-core');
+    if(core)core.classList.add('tune-pulse');
+  }
 }
 
 const obstacleNames={drift:'сугроб',gift:'подарок',ice:'ледяная глыба',snowman:'снеговик',flake:'снежинка'};

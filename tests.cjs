@@ -55,6 +55,8 @@ run('tuningScreen();tuneAnswer(1)');
 assert.equal(run('state.tuned'),0);
 assert.equal(run('state.errors'),2);
 assert.equal(run('hintOpen'),true);
+assert.match(elements.get('app').innerHTML,/tune-core/);
+assert.equal(run('nodeCharge(0)'),0);
 const tuningAnswers=['5 см','27','12 100 ₽','2000 ₽','5/36','2/3','8 см','156 см²','210','4','2 см','4π см'];
 assert.equal(5+12,17);
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8);
@@ -72,9 +74,15 @@ for(let i=0;i<12;i++){
   assert.equal(task.answers.length,3);
   assert.equal(task.answers[task.correct],tuningAnswers[i]);
   run('tuneAnswer(tuningTasks[state.tuned].correct)');
+  if(i===0){
+    assert.equal(run('nodeCharge(0)'),1);
+    assert.match(elements.get('app').innerHTML,/--charge:50%/);
+  }
 }
 assert.equal(run('state.tuned'),12);
 assert.equal(run('screen'),'transition');
+assert.equal(run('nodeCharge(5)'),2);
+assert.match(elements.get('app').innerHTML,/celebrate-power/);
 run('rideScreen();moveLane(-1);moveLane(-1)');
 assert.equal(run('ride.lane'),-1);
 run('moveLane(1);ride.last=1000;ride.obstacles[0].x=20;tick(1050)');
