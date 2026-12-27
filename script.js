@@ -33,23 +33,9 @@ const tasks = [
   [5,2,'Гипотенуза прямоугольного треугольника равна 20, а синус одного из острых углов равен 0,6. Найди периметр треугольника.',['44','48','52'],1,'Сначала найди катет как 20 · 0,6. Затем найди второй катет по теореме Пифагора и сложи все стороны.','yuki']
 ].map(([node,layer,question,answers,correct,hint,character]) => ({node,layer,question,answers,correct,hint,character}));
 
-const tuningTasks = [
-  [0,'Периметр прямоугольника равен 34 см, а площадь — 60 см². Найди меньшую сторону.',['5 см','6 см','10 см'],0,'Сумма двух соседних сторон равна 17. Если одна сторона x, другая 17 − x. Составь уравнение x(17 − x) = 60.','aya'],
-  [0,'Найди значение выражения (√75 − √12)².',['9','27','63'],1,'Представь √75 как 5√3, а √12 как 2√3. Затем возведи разность в квадрат.','aya'],
-  [1,'На вклад 10 000 ₽ ежегодно начисляют 10% от текущей суммы. Сколько будет на вкладе через два года?',['12 000 ₽','12 100 ₽','12 200 ₽'],1,'После первого года умножь сумму на 1,1. Во втором году проценты начисляют на новую сумму.','mika'],
-  [1,'Цену товара сначала снизили на 20%, затем ещё на 15%. После обеих скидок он стоит 1360 ₽. Сколько стоил товар изначально?',['1700 ₽','1900 ₽','2000 ₽'],2,'После двух скидок осталось 0,8 · 0,85 исходной цены. Раздели 1360 на это произведение.','mika'],
-  [2,'Бросают два обычных игральных кубика. Какова вероятность, что сумма выпавших чисел равна 8?',['5/36','1/6','1/8'],0,'Всего 36 равновозможных пар. Подсчитай пары (2, 6), (3, 5) и остальные с суммой 8.','mika'],
-  [2,'В коробке 4 белых и 6 чёрных шаров. Два шара достают без возвращения. Какова вероятность, что хотя бы один будет белым?',['2/5','2/3','3/5'],1,'Найди вероятность двух чёрных шаров: 6/10 · 5/9. Вычти её из 1.','mika'],
-  [3,'Радиус окружности равен 5 см. Расстояние от центра до хорды равно 3 см. Найди длину хорды.',['4 см','8 см','10 см'],1,'Перпендикуляр из центра делит хорду пополам. Используй теорему Пифагора с гипотенузой 5 и катетом 3.','ren'],
-  [3,'Основания равнобедренной трапеции равны 8 см и 18 см, боковая сторона — 13 см. Найди площадь трапеции.',['130 см²','156 см²','169 см²'],1,'Полуразность оснований равна 5. Найди высоту по теореме Пифагора, затем используй формулу площади трапеции.','ren'],
-  [4,'В арифметической прогрессии a₃ = 11 и a₈ = 31. Найди сумму первых 10 членов.',['190','210','230'],1,'Найди разность d = (31 − 11) / 5, затем a₁ и a₁₀. Сумма равна 10(a₁ + a₁₀) / 2.','ren'],
-  [4,'Графики y = x² − 3x + 2 и y = x + 2 пересекаются в двух точках. Найди сумму их абсцисс.',['2','4','6'],1,'Приравняй правые части. Получится x² − 4x = 0. Найди оба корня и сложи их.','ren'],
-  [5,'Катеты прямоугольного треугольника равны 6 см и 8 см. Найди радиус вписанной окружности.',['2 см','3 см','4 см'],0,'Гипотенуза равна 10. Радиус вписанной окружности прямоугольного треугольника равен (a + b − c) / 2.','yuki'],
-  [5,'Длина окружности равна 12π см. Найди длину меньшей дуги, соответствующей центральному углу 120°.',['2π см','4π см','6π см'],1,'Угол 120° составляет треть полного угла 360°. Возьми такую же долю длины окружности.','yuki']
-].map(([node,question,answers,correct,hint,character])=>({node,question,answers,correct,hint,character}));
 
 const app = document.getElementById('app');
-const fresh = () => ({current:0, melted:[0,0,0,0,0,0], installed:[false,false,false,false,false,false], errors:0, collisions:0, attempts:0, lastRideCollisions:0, tuned:0});
+const fresh = () => ({current:0, melted:[0,0,0,0,0,0], installed:[false,false,false,false,false,false], errors:0, collisions:0, attempts:0, lastRideCollisions:0});
 let state = fresh(), screen = 'start', feedback = null, hintOpen = false, wrong = -1;
 let ride = null, frame = 0, svgId = 0, motionOff = false;
 try {
@@ -63,7 +49,7 @@ try {
     // Keep progress saved by earlier versions of the game.
     state.attempts = Number.isInteger(saved.attempts) && saved.attempts>=0 ? saved.attempts : (saved.collisions>0 ? 1 : 0);
     state.lastRideCollisions = Number.isInteger(saved.lastRideCollisions) && saved.lastRideCollisions>=0 ? saved.lastRideCollisions : saved.collisions;
-    state.tuned = Number.isInteger(saved.tuned) && saved.tuned>=0 && saved.tuned<=tuningTasks.length ? saved.tuned : 0;
+    delete state.tuned;
   }
 } catch (_) {}
 function save(){try{localStorage.setItem('snowGarageV1',JSON.stringify(state));}catch(_){}}
@@ -109,8 +95,8 @@ function startScreen(){
     '<img class="festive-tree" src="images/festive-tree.svg" alt="" aria-hidden="true">'+
     '<div class="hero-copy"><div class="eyebrow">Новогоднее приключение</div><h1>Мотогараж:<span>Снежный дрифт</span></h1>'+
     '<p>Ледяной дух заморозил детали мотоцикла. Решай задачи, растапливай лёд и собирай мотоцикл вместе с командой!</p>'+
-    '<button class="primary" data-action="start">'+(totalInstalled()===6?(state.tuned<tuningTasks.length?'К настройке':'К поездке'):resume?'Продолжить сборку':'Начать сборку')+arrow+'</button></div><div class="scene-label">✦ &nbsp; ГАРАЖ «СНЕЖНЫЕ ЗВЁЗДЫ»</div></section>'+
-    '<section><div class="section-head"><div><h2>Детали мотоцикла</h2><p>6 узлов · 15 ледяных слоёв · 12 задач настройки</p></div><span class="pill">'+(totalInstalled()===6?'✓ &nbsp; Мотоцикл собран':resume?'❄ &nbsp; Сборка продолжается':'❄ &nbsp; Все детали заморожены')+'</span></div>'+
+    '<button class="primary" data-action="start">'+(totalInstalled()===6?'К поездке':resume?'Продолжить сборку':'Начать сборку')+arrow+'</button></div><div class="scene-label">✦ &nbsp; ГАРАЖ «СНЕЖНЫЕ ЗВЁЗДЫ»</div></section>'+
+    '<section><div class="section-head"><div><h2>Детали мотоцикла</h2><p>6 узлов · 15 ледяных слоёв</p></div><span class="pill">'+(totalInstalled()===6?'✓ &nbsp; Мотоцикл собран':resume?'❄ &nbsp; Сборка продолжается':'❄ &nbsp; Все детали заморожены')+'</span></div>'+
     '<div class="node-grid">'+nodes.map((_,i)=>card(i)).join('')+'</div></section>'+
     '<div class="story-strip"><img src="images/spirit.svg" alt="Ледяной дух"><div><strong>Ледяной дух</strong><p>«Я заморозил ваши детали! Сумеете растопить весь лёд?»</p></div></div>';
 }
@@ -129,7 +115,7 @@ function stage(){
   return '<div class="workshop-stage"><span class="stage-tag">✧ &nbsp; СХЕМА МОТОЦИКЛА</span><div class="bike-wrap"><img class="bike frozen" src="images/bike.svg" alt="Схема мотоцикла с шестью узлами">'+overlays+markers+'</div><span class="stage-note">Вид сбоку</span></div>';
 }
 function assembly(){
-  if(totalInstalled()===6){transition();return;}
+  if(totalInstalled()===6){rideScreen();return;}
   const i=state.current, n=nodes[i], melted=state.melted[i], ready=melted===n.layers;
   const task=tasks.find(t=>t.node===i&&t.layer===melted+1);
   const speakerId=ready?'yuki':task.character;
@@ -187,74 +173,6 @@ function install(){
   const stageEl=app.querySelector('.workshop-stage');
   if(stageEl)stageEl.classList.add('clicked-in');
 }
-function transition(celebrate=false){
-  if(state.tuned<tuningTasks.length){
-    screen='tuning-intro';
-    app.innerHTML='<section class="celebration success-view">'+snow()+'<div class="eyebrow">Сборка завершена</div><h1 class="screen-title">Мотоцикл собран!</h1>'+
-      '<img src="images/bike.svg" alt="Собранный мотоцикл"><p>Перед поездкой настрой шесть узлов. Впереди 12 задач повышенной сложности.</p>'+
-      '<button class="primary" data-action="tune-start">'+(state.tuned?'Продолжить настройку':'Начать настройку')+' '+arrow+'</button></section>';
-    return;
-  }
-  screen='transition';
-  app.innerHTML='<section class="celebration success-view">'+snow()+'<div class="eyebrow">Настройка завершена</div><h1 class="screen-title">Мотоцикл собран!</h1>'+
-    '<div class="tune-finale '+(celebrate?'celebrate-power':'')+'"><img src="images/bike.svg" alt="Собранный мотоцикл">'+powerSparks()+'</div><p>Все узлы настроены. Осталось доехать до дома с подарками.</p>'+
-    '<button class="primary" data-action="ride">Поехали! '+arrow+'</button></section>';
-}
-function powerSparks(count=12){
-  return '<div class="power-sparks" aria-hidden="true">'+Array.from({length:count},(_,i)=>
-    '<i style="--angle:'+i*360/count+'deg;--delay:'+(i%3)*35+'ms"></i>').join('')+'</div>';
-}
-function nodeCharge(i){
-  return tuningTasks.slice(0,state.tuned).filter(t=>t.node===i).length;
-}
-function tuningWorkshop(active){
-  const charge=nodeCharge(active);
-  return '<section class="panel workshop tuning-workshop">'+
-    '<div class="tune-core" id="tune-core" style="--charge:'+(charge*50)+'%">'+
-      '<div class="tune-orbit" aria-hidden="true"></div><div class="tune-core-art">'+nodeArt(active,false)+'</div>'+powerSparks()+
-    '</div><div class="tune-caption"><div class="eyebrow">Узел '+pad(active+1)+'</div><h2>'+nodes[active].name+'</h2>'+
-    '<p class="subtle">Каждый верный ответ добавляет 50% заряда.</p></div>'+
-    '<div class="tune-grid">'+nodes.map((n,i)=>{
-      const count=nodeCharge(i);
-      return '<div class="tune-tile '+(i===active?'current ':'')+(count===2?'powered':'')+'" data-tune-node="'+i+'">'+
-        '<div class="tune-tile-art">'+nodeArt(i,false)+'</div><strong>'+n.name+'</strong>'+
-        '<div class="charge-bars" aria-label="Заряд '+count+' из 2"><i class="'+(count>0?'lit':'')+'"></i><i class="'+(count>1?'lit':'')+'"></i></div>'+
-        '<small>'+(count===2?'Настроен':count*50+'%')+'</small>'+powerSparks(8)+'</div>';
-    }).join('')+'</div></section>';
-}
-function tuningScreen(){
-  if(state.tuned>=tuningTasks.length){clearTask();transition();return;}
-  screen='tuning';
-  const task=tuningTasks[state.tuned];
-  app.innerHTML='<div class="screen-top"><div><div class="eyebrow">Перед поездкой</div><h1 class="screen-title">Настройка мотоцикла</h1></div>'+
-    '<div class="progress-pair">'+stat('Настройка',state.tuned,tuningTasks.length)+'</div></div>'+
-    '<div class="assembly-layout">'+tuningWorkshop(task.node)+
-    '<section class="panel task">'+speaker(task.character,'Проверим расчёты перед выездом.')+
-    '<div class="eyebrow">Уровень ОГЭ · '+pad(state.tuned+1)+' из '+tuningTasks.length+'</div><h2>'+task.question+'</h2>'+
-    '<div class="answers">'+task.answers.map((a,j)=>'<button class="answer '+(wrong===j?'wrong':'')+'" data-tune-answer="'+j+'"><span>'+['А','Б','В'][j]+'</span>'+a+'</button>').join('')+'</div>'+
-    '<div class="task-actions"><button class="secondary" data-action="tune-hint">✧ &nbsp; Подсказка</button></div>'+
-    (hintOpen?'<div class="feedback" role="status">'+task.hint+'</div>':'')+
-    '<div class="feedback '+(feedback&&feedback.bad?'bad':'')+'" role="status" aria-live="polite">'+(feedback?feedback.text:'')+'</div></section></div>';
-}
-function tuneAnswer(j){
-  if(screen!=='tuning')return;
-  const task=tuningTasks[state.tuned];if(!task)return;
-  if(j!==task.correct){
-    state.errors++;wrong=j;hintOpen=true;
-    feedback={bad:true,text:characters[task.character].name+': Попробуй ещё раз.'};
-    save();tuningScreen();return;
-  }
-  state.tuned++;save();clearTask();
-  feedback={text:'Верно! Настройка продвигается.'};
-  if(state.tuned===tuningTasks.length){clearTask();transition(true);return;}
-  tuningScreen();
-  const tile=app.querySelector('[data-tune-node="'+task.node+'"]');
-  if(tile)tile.classList.add('tune-pulse');
-  if(tuningTasks[state.tuned].node===task.node){
-    const core=app.querySelector('#tune-core');
-    if(core)core.classList.add('tune-pulse');
-  }
-}
 
 const obstacleNames={drift:'сугроб',gift:'подарок',ice:'ледяная глыба',snowman:'снеговик',flake:'снежинка'};
 function rideScreen(){
@@ -308,7 +226,7 @@ function finish(){
   app.innerHTML='<section class="celebration finish-view">'+snow()+'<div class="eyebrow">Поездка завершена</div>'+
     '<h1 class="screen-title">Подарки доставлены!</h1><p>С Новым годом!</p>'+
     '<img src="images/home.svg" alt="Заснеженный дом с праздничной ёлкой">'+
-    '<div class="final-stats">'+stat('Узлы',6,6)+stat('Слои льда',15,15)+stat('Настройка',state.tuned,tuningTasks.length)+
+    '<div class="final-stats">'+stat('Узлы',6,6)+stat('Слои льда',15,15)+
     '<div class="stat"><strong>Ошибок: '+state.errors+'</strong></div><div class="stat"><strong>Поездок: '+state.attempts+'</strong></div>'+
     '<div class="stat"><strong>Столкновений всего: '+state.collisions+'</strong></div></div>'+
     '<p class="ride-summary">Столкновений в последней поездке: '+state.lastRideCollisions+'. Мотоцикл остаётся собранным.</p>'+
@@ -321,13 +239,10 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.node!==undefined){selectNode(Number(b.dataset.node));return;}
   if(b.dataset.answer!==undefined){answer(Number(b.dataset.answer));return;}
-  if(b.dataset.tuneAnswer!==undefined){tuneAnswer(Number(b.dataset.tuneAnswer));return;}
   switch(b.dataset.action){
     case 'start':screen='assembly';clearTask();assembly();break;
     case 'hint':hintOpen=!hintOpen;assembly();break;
     case 'install':install();break;
-    case 'tune-start':clearTask();tuningScreen();break;
-    case 'tune-hint':hintOpen=!hintOpen;tuningScreen();break;
     case 'ride':rideScreen();break;
     case 'new-game':
       if(window.confirm('Начать новую сборку? Узлы и вся статистика будут сброшены.')){

@@ -49,41 +49,9 @@ for(let i=0;i<6;i++){
 }
 assert.equal(run('totalMelted()'),15);
 assert.equal(run('totalInstalled()'),6);
-assert.equal(run('screen'),'tuning-intro');
-assert.equal(run('tuningTasks.length'),12);
-run('tuningScreen();tuneAnswer(1)');
-assert.equal(run('state.tuned'),0);
-assert.equal(run('state.errors'),2);
-assert.equal(run('hintOpen'),true);
-assert.match(elements.get('app').innerHTML,/tune-core/);
-assert.equal(run('nodeCharge(0)'),0);
-const tuningAnswers=['5 см','27','12 100 ₽','2000 ₽','5/36','2/3','8 см','156 см²','210','4','2 см','4π см'];
-assert.equal(5+12,17);
-const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8);
-close((5*Math.sqrt(3)-2*Math.sqrt(3))**2,27);
-close(10000*1.1**2,12100);
-close(1360/(.8*.85),2000);
-close(1-6/10*5/9,2/3);
-assert.equal(2*Math.sqrt(5**2-3**2),8);
-assert.equal((8+18)/2*Math.sqrt(13**2-5**2),156);
-assert.equal(10*(3+39)/2,210);
-assert.equal((6+8-10)/2,2);
-assert.equal(12*120/360,4);
-for(let i=0;i<12;i++){
-  const task=run('tuningTasks[state.tuned]');
-  assert.equal(task.answers.length,3);
-  assert.equal(task.answers[task.correct],tuningAnswers[i]);
-  run('tuneAnswer(tuningTasks[state.tuned].correct)');
-  if(i===0){
-    assert.equal(run('nodeCharge(0)'),1);
-    assert.match(elements.get('app').innerHTML,/--charge:50%/);
-  }
-}
-assert.equal(run('state.tuned'),12);
-assert.equal(run('screen'),'transition');
-assert.equal(run('nodeCharge(5)'),2);
-assert.match(elements.get('app').innerHTML,/celebrate-power/);
-run('rideScreen();moveLane(-1);moveLane(-1)');
+assert.equal(run('screen'),'ride');
+assert.equal(run('state.attempts'),1);
+run('moveLane(-1);moveLane(-1)');
 assert.equal(run('ride.lane'),-1);
 run('moveLane(1);ride.last=1000;ride.obstacles[0].x=20;tick(1050)');
 assert.equal(run('state.collisions'),1);
@@ -102,11 +70,11 @@ assert.equal(run('screen'),'finish');
 assert.equal(run('state.lastRideCollisions'),1);
 assert.equal(run('totalInstalled()'),6);
 assert.equal(run('totalMelted()'),15);
-assert.equal(run('state.errors'),2);
+assert.equal(run('state.errors'),1);
 run('rideScreen();moveLane(1);ride.lanePosition=1;ride.last=3000;ride.obstacles[0].x=20;tick(3050)');
 assert.equal(run('ride.hit'),0);
 assert.equal(run('state.collisions'),4);
 run('ride.distance=ride.length;tick(3100)');
 run('state=fresh();screen="start";startScreen()');
 assert.equal(run('totalInstalled()'),0);
-console.log('OK: 15 ice tasks, 12 tuning tasks, installations and repeated rides');
+console.log('OK: 15 ice tasks, immediate ride after installation and repeated rides');
